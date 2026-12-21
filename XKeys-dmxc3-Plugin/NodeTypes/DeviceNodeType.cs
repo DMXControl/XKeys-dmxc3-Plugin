@@ -28,6 +28,41 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
             return new[] { CreateDeviceElement(device) };
         }
 
+        protected override void ApplyInput(IDevice device, string elementID, string portID)
+        {
+            switch (portID)
+            {
+                case GREEN_LED_PORT_ID:
+                case GREEN_LED_FLASH_PORT_ID:
+                    if (device is IDeviceWithGreenLED deviceWithGreenLED)
+                        deviceWithGreenLED.SetGreenLEDState(GetLEDState(GetBoolInput(elementID, GREEN_LED_PORT_ID), GetBoolInput(elementID, GREEN_LED_FLASH_PORT_ID)));
+                    break;
+                case RED_LED_PORT_ID:
+                case RED_LED_FLASH_PORT_ID:
+                    if (device is IDeviceWithRedLED deviceWithRedLED)
+                        deviceWithRedLED.SetRedLEDState(GetLEDState(GetBoolInput(elementID, RED_LED_PORT_ID), GetBoolInput(elementID, RED_LED_FLASH_PORT_ID)));
+                    break;
+                case FLASH_SPEED_PORT_ID:
+                    // The device flashes faster with a smaller value
+                    if (device is IDeviceWithFlashingLEDs deviceWithFlashingLEDs)
+                        deviceWithFlashingLEDs.SetFlashFrequency((byte)(byte.MaxValue - ToByte(GetNumericInput(elementID, FLASH_SPEED_PORT_ID))));
+                    break;
+                case BLUE_BACKLIGHT_PORT_ID:
+                case RED_BACKLIGHT_PORT_ID:
+                    SetBacklight(device, elementID);
+                    break;
+            }
+        }
+
+        private void SetBacklight(IDevice device, string elementID)
+        {
+            var blueIntensity = ToByte(GetNumericInput(elementID, BLUE_BACKLIGHT_PORT_ID));
+            if (device is IDeviceWithBlueAndRedBacklightLEDs deviceWithBlueAndRedBacklight)
+                deviceWithBlueAndRedBacklight.SetBacklightIntensity(blueIntensity, ToByte(GetNumericInput(elementID, RED_BACKLIGHT_PORT_ID)));
+            else if (device is IDeviceWithBlueBacklightLEDs deviceWithBlueBacklight)
+                deviceWithBlueBacklight.SetBacklightIntensity(blueIntensity);
+        }
+
         private static PluginNodeTypeBuilder CreateBuilder(IPlugin plugin)
         {
             return PluginNodeTypeBuilder.Create(plugin, TYPE_ID, "X-keys Device")

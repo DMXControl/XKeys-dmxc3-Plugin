@@ -6,7 +6,7 @@ using XKeysSharp.Devices;
 namespace XKeys_dmxc3_Plugin.NodeTypes
 {
     /// <summary>
-    /// The node type "X-keys LCD" with the text rows and the backlight of the display of a device
+    /// The node type "X-keys LCD" with the text rows and the backlight of the display of a device. The backlight is on, until it is switched off.
     /// </summary>
     public sealed class LcdNodeType : XKeysNodeType
     {
@@ -22,6 +22,19 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
         protected override IEnumerable<PluginNodeElement> CreateElements(IDevice device)
         {
             return device is IDeviceWithLCD ? new[] { CreateDeviceElement(device) } : Enumerable.Empty<PluginNodeElement>();
+        }
+
+        protected override void ApplyInput(IDevice device, string elementID, string portID)
+        {
+            if (device is not IDeviceWithLCD deviceWithLCD)
+                return;
+
+            // The device sets the backlight with each text
+            var isBacklightOn = GetBoolInput(elementID, BACKLIGHT_PORT_ID, true);
+            if (portID is TOP_ROW_PORT_ID or BACKLIGHT_PORT_ID)
+                deviceWithLCD.SetLCDTopText(GetTextInput(elementID, TOP_ROW_PORT_ID), isBacklightOn);
+            if (portID is BOTTOM_ROW_PORT_ID or BACKLIGHT_PORT_ID)
+                deviceWithLCD.SetLCDBottomText(GetTextInput(elementID, BOTTOM_ROW_PORT_ID), isBacklightOn);
         }
 
         private static PluginNodeTypeBuilder CreateBuilder(IPlugin plugin)

@@ -6,7 +6,8 @@ using XKeysSharp.Devices;
 namespace XKeys_dmxc3_Plugin.NodeTypes
 {
     /// <summary>
-    /// The node type "X-keys Jog/Shuttle" with the jog wheel and the shuttle ring of a device
+    /// The node type "X-keys Jog/Shuttle" with the jog wheel and the shuttle ring of a device.
+    /// The jog counts the steps of the wheel, up when it is turned clockwise and down otherwise.
     /// </summary>
     public sealed class JogShuttleNodeType : XKeysNodeType
     {
@@ -23,12 +24,32 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
             return device is IDeviceWithJogShuttle ? new[] { CreateDeviceElement(device) } : Enumerable.Empty<PluginNodeElement>();
         }
 
+        protected override void OnDeviceAttached(IDevice device)
+        {
+            if (device is not IDeviceWithJogShuttle deviceWithJogShuttle)
+                return;
+
+            var elementID = CreateDeviceElement(device).ID;
+            ObserveProperties(device, deviceWithJogShuttle, propertyName =>
+            {
+                switch (propertyName)
+                {
+                    case nameof(IDeviceWithJogShuttle.Jog) when deviceWithJogShuttle.Jog is { } jog:
+                        SetOutputValue(elementID, JOG_PORT_ID, (double)jog);
+                        break;
+                    case nameof(IDeviceWithJogShuttle.Shuttle) when deviceWithJogShuttle.Shuttle is { } shuttle:
+                        SetOutputValue(elementID, SHUTTLE_PORT_ID, shuttle);
+                        break;
+                }
+            });
+        }
+
         private static PluginNodeTypeBuilder CreateBuilder(IPlugin plugin)
         {
             return PluginNodeTypeBuilder.Create(plugin, TYPE_ID, "X-keys Jog/Shuttle")
                 .WithDescription("The jog wheel and the shuttle ring of an X-keys device")
                 .AddOutput(JOG_PORT_ID, "Jog", EWellKnownInputType.Numeric)
-                .AddOutput(SHUTTLE_PORT_ID, "Shuttle", EWellKnownInputType.Numeric, 0.0, 1.0);
+                .AddOutput(SHUTTLE_PORT_ID, "Shuttle", EWellKnownInputType.Numeric, -1.0, 1.0);
         }
     }
 }

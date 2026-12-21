@@ -22,6 +22,20 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
             return device is IDeviceWithTBar ? new[] { CreateDeviceElement(device) } : Enumerable.Empty<PluginNodeElement>();
         }
 
+        protected override void OnDeviceAttached(IDevice device)
+        {
+            if (device is not IDeviceWithTBar deviceWithTBar)
+                return;
+
+            var elementID = CreateDeviceElement(device).ID;
+            ObserveProperties(device, deviceWithTBar, propertyName =>
+            {
+                // The device sends the position as byte
+                if ((propertyName == nameof(IDeviceWithTBar.TBarPosition)) && (deviceWithTBar.TBarPosition is { } position))
+                    SetOutputValue(elementID, POSITION_PORT_ID, position / byte.MaxValue);
+            });
+        }
+
         private static PluginNodeTypeBuilder CreateBuilder(IPlugin plugin)
         {
             return PluginNodeTypeBuilder.Create(plugin, TYPE_ID, "X-keys T-Bar")

@@ -22,17 +22,51 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
         {
         }
 
-        public static string GetElementID(IDevice device, IButton button) => $"{device.SerialNumber}:{button.Number}";
-
         protected override IEnumerable<PluginNodeElement> CreateElements(IDevice device)
         {
-            if (device is not IDeviceWithButtons<IButton> { Buttons: { } buttons })
-                return Enumerable.Empty<PluginNodeElement>();
-
             var deviceName = GetDeviceName(device);
-            return buttons.OrderBy(button => button.Number)
-                .Select(button => new PluginNodeElement(GetElementID(device, button), $"{deviceName} Button {button.Number}"));
+            return GetButtons(device).OrderBy(button => button.Number)
+                .Select(button => new PluginNodeElement(CreateElementID(device, button.Number), $"{deviceName} Button {button.Number}"));
         }
+
+        protected override void OnDeviceAttached(IDevice device)
+        {
+            foreach (var button in GetButtons(device))
+            {
+                var elementID = CreateElementID(device, button.Number);
+                SetOutputValue(elementID, PRESSED_PORT_ID, IsPressed(button));
+                ObserveProperties(device, button, propertyName =>
+                {
+                    if (propertyName == nameof(IButton.ButtonState))
+                        SetOutputValue(elementID, PRESSED_PORT_ID, IsPressed(button));
+                });
+            }
+        }
+
+        protected override void ApplyInput(IDevice device, string elementID, string portID)
+        {
+            var button = GetButtons(device).FirstOrDefault(button => CreateElementID(device, button.Number) == elementID);
+            switch (portID)
+            {
+                case BLUE_LED_PORT_ID:
+                case BLUE_LED_FLASH_PORT_ID:
+                    if (button is IButtonWithBlueLED buttonWithBlueLED)
+                        buttonWithBlueLED.SetBlueLEDState(GetLEDState(GetBoolInput(elementID, BLUE_LED_PORT_ID), GetBoolInput(elementID, BLUE_LED_FLASH_PORT_ID)));
+                    break;
+                case RED_LED_PORT_ID:
+                case RED_LED_FLASH_PORT_ID:
+                    if (button is IButtonWithRedLED buttonWithRedLED)
+                        buttonWithRedLED.SetRedLEDState(GetLEDState(GetBoolInput(elementID, RED_LED_PORT_ID), GetBoolInput(elementID, RED_LED_FLASH_PORT_ID)));
+                    break;
+            }
+        }
+
+        private static IEnumerable<IButton> GetButtons(IDevice device)
+        {
+            return (device as IDeviceWithButtons<IButton>)?.Buttons ?? Enumerable.Empty<IButton>();
+        }
+
+        private static bool IsPressed(IButton button) => button.ButtonState == EButtonState.Down;
 
         private static PluginNodeTypeBuilder CreateBuilder(IPlugin plugin)
         {

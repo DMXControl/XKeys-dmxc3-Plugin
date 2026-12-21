@@ -6,7 +6,7 @@ using XKeysSharp.Devices;
 namespace XKeys_dmxc3_Plugin.NodeTypes
 {
     /// <summary>
-    /// The node type "X-keys Joystick" with the axes of the joystick of a device
+    /// The node type "X-keys Joystick" with the axes of the joystick of a device. X and Y are 0 in the middle, Z is the rotation.
     /// </summary>
     public sealed class JoystickNodeType : XKeysNodeType
     {
@@ -24,12 +24,38 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
             return device is IDeviceWithJoystick ? new[] { CreateDeviceElement(device) } : Enumerable.Empty<PluginNodeElement>();
         }
 
+        protected override void OnDeviceAttached(IDevice device)
+        {
+            if (device is not IDeviceWithJoystick deviceWithJoystick)
+                return;
+
+            var elementID = CreateDeviceElement(device).ID;
+            ObserveProperties(device, deviceWithJoystick, propertyName =>
+            {
+                switch (propertyName)
+                {
+                    case nameof(IDeviceWithJoystick.JoystickX) when deviceWithJoystick.JoystickX is { } x:
+                        SetOutputValue(elementID, X_PORT_ID, ToAxisValue(x));
+                        break;
+                    case nameof(IDeviceWithJoystick.JoystickY) when deviceWithJoystick.JoystickY is { } y:
+                        SetOutputValue(elementID, Y_PORT_ID, ToAxisValue(y));
+                        break;
+                    case nameof(IDeviceWithJoystick.JoystickZ) when deviceWithJoystick.JoystickZ is { } z:
+                        SetOutputValue(elementID, Z_PORT_ID, z / byte.MaxValue);
+                        break;
+                }
+            });
+        }
+
+        /// <param name="value">The byte of the device, which is a signed value</param>
+        private static double ToAxisValue(double value) => Math.Clamp((sbyte)(byte)value / (double)sbyte.MaxValue, -1.0, 1.0);
+
         private static PluginNodeTypeBuilder CreateBuilder(IPlugin plugin)
         {
             return PluginNodeTypeBuilder.Create(plugin, TYPE_ID, "X-keys Joystick")
                 .WithDescription("The joystick of an X-keys device")
-                .AddOutput(X_PORT_ID, "X", EWellKnownInputType.Numeric, 0.0, 1.0)
-                .AddOutput(Y_PORT_ID, "Y", EWellKnownInputType.Numeric, 0.0, 1.0)
+                .AddOutput(X_PORT_ID, "X", EWellKnownInputType.Numeric, -1.0, 1.0)
+                .AddOutput(Y_PORT_ID, "Y", EWellKnownInputType.Numeric, -1.0, 1.0)
                 .AddOutput(Z_PORT_ID, "Z", EWellKnownInputType.Numeric, 0.0, 1.0);
         }
     }
