@@ -61,6 +61,17 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
             }
         }
 
+        protected override void AddLegacyMappings(PluginNodeTypeBuilder builder, IDevice device)
+        {
+            foreach (var button in GetButtons(device))
+            {
+                var elementID = CreateElementID(device, button.Number);
+                builder.AddLegacyMapping(CreateLegacyID(device, $"Button:{button.Number}"), false, elementID, PRESSED_PORT_ID)
+                    .AddLegacyMapping(CreateLegacyID(device, $"Button{button.Number}-SetBlueLED"), true, elementID, BLUE_LED_PORT_ID)
+                    .AddLegacyMapping(CreateLegacyID(device, $"Button{button.Number}-SetRedLED"), true, elementID, RED_LED_PORT_ID);
+            }
+        }
+
         private static IEnumerable<IButton> GetButtons(IDevice device)
         {
             return (device as IDeviceWithButtons<IButton>)?.Buttons ?? Enumerable.Empty<IButton>();

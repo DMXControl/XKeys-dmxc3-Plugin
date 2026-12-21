@@ -27,13 +27,19 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
             if (device is not IDeviceWithTBar deviceWithTBar)
                 return;
 
-            var elementID = CreateDeviceElement(device).ID;
+            var elementID = GetDeviceElementID(device);
             ObserveProperties(device, deviceWithTBar, propertyName =>
             {
                 // The device sends the position as byte
                 if ((propertyName == nameof(IDeviceWithTBar.TBarPosition)) && (deviceWithTBar.TBarPosition is { } position))
                     SetOutputValue(elementID, POSITION_PORT_ID, position / byte.MaxValue);
             });
+        }
+
+        protected override void AddLegacyMappings(PluginNodeTypeBuilder builder, IDevice device)
+        {
+            if (device is IDeviceWithTBar)
+                builder.AddLegacyMapping(CreateLegacyID(device, "TBar"), false, GetDeviceElementID(device), POSITION_PORT_ID);
         }
 
         private static PluginNodeTypeBuilder CreateBuilder(IPlugin plugin)

@@ -37,6 +37,17 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
                 deviceWithLCD.SetLCDBottomText(GetTextInput(elementID, BOTTOM_ROW_PORT_ID), isBacklightOn);
         }
 
+        protected override void AddLegacyMappings(PluginNodeTypeBuilder builder, IDevice device)
+        {
+            if (device is not IDeviceWithLCD)
+                return;
+
+            var elementID = GetDeviceElementID(device);
+            builder.AddLegacyMapping(CreateLegacyID(device, "Set-Row-0-LCDText"), true, elementID, TOP_ROW_PORT_ID)
+                .AddLegacyMapping(CreateLegacyID(device, "Set-Row-1-LCDText"), true, elementID, BOTTOM_ROW_PORT_ID)
+                .AddLegacyMapping(CreateLegacyID(device, "Set-LCDBacklight"), true, elementID, BACKLIGHT_PORT_ID);
+        }
+
         private static PluginNodeTypeBuilder CreateBuilder(IPlugin plugin)
         {
             return PluginNodeTypeBuilder.Create(plugin, TYPE_ID, "X-keys LCD")

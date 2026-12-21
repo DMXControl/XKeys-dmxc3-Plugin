@@ -54,6 +54,17 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
             }
         }
 
+        protected override void AddLegacyMappings(PluginNodeTypeBuilder builder, IDevice device)
+        {
+            var elementID = GetDeviceElementID(device);
+            builder.AddLegacyMapping(CreateLegacyID(device, "SetGreenLED"), true, elementID, GREEN_LED_PORT_ID)
+                .AddLegacyMapping(CreateLegacyID(device, "SetRedLED"), true, elementID, RED_LED_PORT_ID)
+                .AddLegacyMapping(CreateLegacyID(device, "Set-LEDFlashSpeed"), true, elementID, FLASH_SPEED_PORT_ID)
+                .AddLegacyMapping(CreateLegacyID(device, "Set-BackgroundLEDIntensity"), true, elementID, BLUE_BACKLIGHT_PORT_ID)
+                .AddLegacyMapping(CreateLegacyID(device, "Set-BlueBackgroundLEDIntensity"), true, elementID, BLUE_BACKLIGHT_PORT_ID)
+                .AddLegacyMapping(CreateLegacyID(device, "Set-RedBackgroundLEDIntensity"), true, elementID, RED_BACKLIGHT_PORT_ID);
+        }
+
         private void SetBacklight(IDevice device, string elementID)
         {
             var blueIntensity = ToByte(GetNumericInput(elementID, BLUE_BACKLIGHT_PORT_ID));

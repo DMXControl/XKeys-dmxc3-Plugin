@@ -29,7 +29,7 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
             if (device is not IDeviceWithJoystick deviceWithJoystick)
                 return;
 
-            var elementID = CreateDeviceElement(device).ID;
+            var elementID = GetDeviceElementID(device);
             ObserveProperties(device, deviceWithJoystick, propertyName =>
             {
                 switch (propertyName)
@@ -45,6 +45,17 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
                         break;
                 }
             });
+        }
+
+        protected override void AddLegacyMappings(PluginNodeTypeBuilder builder, IDevice device)
+        {
+            if (device is not IDeviceWithJoystick)
+                return;
+
+            var elementID = GetDeviceElementID(device);
+            builder.AddLegacyMapping(CreateLegacyID(device, "Joystick-X"), false, elementID, X_PORT_ID)
+                .AddLegacyMapping(CreateLegacyID(device, "Joystick-Y"), false, elementID, Y_PORT_ID)
+                .AddLegacyMapping(CreateLegacyID(device, "Joystick-Z"), false, elementID, Z_PORT_ID);
         }
 
         /// <param name="value">The byte of the device, which is a signed value</param>

@@ -12,6 +12,7 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
     /// A node type of the plugin, whose elements are the connected devices or their parts.
     /// The elements of a missing device are not offered, so its nodes show that the values are missing.
     /// The last input values are kept, so a device, which is plugged in again, shows them again.
+    /// The legacy mappings contain the serial number, so they are added for each new device and its old nodes are converted then.
     /// The values are written one after another, each with the latest values of all ports, so the device always ends with the latest state.
     /// </summary>
     public abstract class XKeysNodeType : IDisposable
@@ -19,16 +20,19 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
         public const string CATEGORY = "X-keys";
         private const char ELEMENT_ID_SEPARATOR = ':';
 
+        private readonly PluginNodeTypeBuilder _builder;
         private readonly IPluginNodeType _type;
         private readonly object _devicesSync = new object();
         private readonly object _applySync = new object();
         private readonly ConcurrentDictionary<(string ElementID, string PortID), object?> _inputValues = new ConcurrentDictionary<(string, string), object?>();
         private readonly Dictionary<IDevice, List<Action>> _unsubscribeActions = new Dictionary<IDevice, List<Action>>();
+        private readonly HashSet<string> _mappedSerialNumbers = new HashSet<string>();
         private volatile Dictionary<string, IDevice> _devices = new Dictionary<string, IDevice>();
 
         protected XKeysNodeType(PluginNodeTypeBuilder builder)
         {
-            _type = InputManager.getInstance().RegisterPluginNodeType(builder.WithCategory(CATEGORY));
+            _builder = builder.WithCategory(CATEGORY);
+            _type = InputManager.getInstance().RegisterPluginNodeType(_builder);
             _type.InputChanged += Type_InputChanged;
         }
 
@@ -51,18 +55,26 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
                 removedDevices.ForEach(DetachDevice);
                 addedDevices.ForEach(AttachDevice);
                 _type.SetElements(devices.SelectMany(CreateElements).ToList());
+                AddLegacyMappings(addedDevices);
             }
         }
 
         /// <summary>
         /// The element of a whole device. Its ID is the serial number, which does not change.
         /// </summary>
-        protected static PluginNodeElement CreateDeviceElement(IDevice device) => new PluginNodeElement(device.SerialNumber!, GetDeviceName(device));
+        protected static PluginNodeElement CreateDeviceElement(IDevice device) => new PluginNodeElement(GetDeviceElementID(device), GetDeviceName(device));
+
+        protected static string GetDeviceElementID(IDevice device) => device.SerialNumber!;
 
         /// <summary>
         /// The ID of the element of a part of a device, e.g. a key
         /// </summary>
         protected static string CreateElementID(IDevice device, uint partNumber) => $"{device.SerialNumber}{ELEMENT_ID_SEPARATOR}{partNumber}";
+
+        /// <summary>
+        /// The ID of an input source or sink of older projects
+        /// </summary>
+        protected static string CreateLegacyID(IDevice device, string partID) => $"XKeys-{device.SerialNumber}-{partID}";
 
         protected static string GetDeviceName(IDevice device) => $"{device.Name} ({device.SerialNumber})";
 
@@ -73,6 +85,11 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
 
         /// <returns>No elements, if the device does not have the parts of the type</returns>
         protected abstract IEnumerable<PluginNodeElement> CreateElements(IDevice device);
+
+        /// <summary>
+        /// Adds the mappings of the input sources and sinks of older projects, which belong to the device
+        /// </summary>
+        protected abstract void AddLegacyMappings(PluginNodeTypeBuilder builder, IDevice device);
 
         /// <summary>
         /// Called for a new device. The output values are set here and follow the changes of the device, see <see cref="ObserveProperties"/>.
@@ -130,6 +147,16 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
         }
 
         private static string GetSerialNumber(string elementID) => elementID.Split(ELEMENT_ID_SEPARATOR)[0];
+
+        private void AddLegacyMappings(IEnumerable<IDevice> devices)
+        {
+            var newDevices = devices.Where(device => _mappedSerialNumbers.Add(device.SerialNumber!)).ToList();
+            if (newDevices.Count == 0)
+                return;
+
+            newDevices.ForEach(device => AddLegacyMappings(_builder, device));
+            _type.UpdateDescription(_builder);
+        }
 
         private void AttachDevice(IDevice device)
         {

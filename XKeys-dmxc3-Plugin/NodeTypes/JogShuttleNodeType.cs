@@ -29,7 +29,7 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
             if (device is not IDeviceWithJogShuttle deviceWithJogShuttle)
                 return;
 
-            var elementID = CreateDeviceElement(device).ID;
+            var elementID = GetDeviceElementID(device);
             ObserveProperties(device, deviceWithJogShuttle, propertyName =>
             {
                 switch (propertyName)
@@ -42,6 +42,16 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
                         break;
                 }
             });
+        }
+
+        protected override void AddLegacyMappings(PluginNodeTypeBuilder builder, IDevice device)
+        {
+            if (device is not IDeviceWithJogShuttle)
+                return;
+
+            var elementID = GetDeviceElementID(device);
+            builder.AddLegacyMapping(CreateLegacyID(device, "Jog"), false, elementID, JOG_PORT_ID)
+                .AddLegacyMapping(CreateLegacyID(device, "Shuttle"), false, elementID, SHUTTLE_PORT_ID);
         }
 
         private static PluginNodeTypeBuilder CreateBuilder(IPlugin plugin)
