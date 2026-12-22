@@ -3,11 +3,13 @@ using LumosProtobuf.Input;
 using org.dmxc.lumos.Kernel.Input.v2.PluginNodes;
 using XKeysSharp;
 using XKeysSharp.Devices;
+using T = LumosLIB.Tools.I18n.DummyT;
 
 namespace XKeys_dmxc3_Plugin.NodeTypes
 {
     /// <summary>
-    /// The node type "X-keys Button" with a key of a device and its LEDs. Each LED can be switched on and set to flash instead of being steadily on.
+    /// The node type "X-keys Button" with a key of a device and its LEDs. The user selects the device and then one of its keys.
+    /// Each LED can be switched on and set to flash instead of being steadily on.
     /// </summary>
     public sealed class ButtonNodeType : XKeysNodeType
     {
@@ -24,9 +26,9 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
 
         protected override IEnumerable<PluginNodeElement> CreateElements(IDevice device)
         {
-            var deviceName = GetDeviceName(device);
+            var containerID = GetContainerID(device);
             return GetButtons(device).OrderBy(button => button.Number)
-                .Select(button => new PluginNodeElement(CreateElementID(device, button.Number), $"{deviceName} Button {button.Number}"));
+                .Select(button => new PluginNodeElement(CreateElementID(device, button.Number), $"Button {button.Number}", containerID: containerID));
         }
 
         protected override void OnDeviceAttached(IDevice device)
@@ -83,6 +85,7 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
         {
             return PluginNodeTypeBuilder.Create(plugin, TYPE_ID, "X-keys Button")
                 .WithDescription("A key of an X-keys device with its LEDs")
+                .WithContainer(T._("Device"))
                 .AddOutput(PRESSED_PORT_ID, "Pressed", EWellKnownInputType.Bool)
                 .AddInput(BLUE_LED_PORT_ID, "Blue LED", EWellKnownInputType.Bool)
                 .AddInput(BLUE_LED_FLASH_PORT_ID, "Blue LED Flash", EWellKnownInputType.Bool)

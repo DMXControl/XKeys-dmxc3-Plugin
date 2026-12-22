@@ -9,7 +9,7 @@ using XKeysSharp.Devices;
 namespace XKeys_dmxc3_Plugin.NodeTypes
 {
     /// <summary>
-    /// A node type of the plugin, whose elements are the connected devices or their parts.
+    /// A node type of the plugin, whose elements are the connected devices or their parts. For parts, e.g. keys, the user selects the device (container) first.
     /// The elements of a missing device are not offered, so its nodes show that the values are missing.
     /// The last input values are kept, so a device, which is plugged in again, shows them again.
     /// The legacy mappings contain the serial number, so they are added for each new device and its old nodes are converted then.
@@ -54,9 +54,23 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
 
                 removedDevices.ForEach(DetachDevice);
                 addedDevices.ForEach(AttachDevice);
-                _type.SetElements(devices.SelectMany(CreateElements).ToList());
+                SetElements(devices);
                 AddLegacyMappings(addedDevices);
             }
+        }
+
+        private void SetElements(IReadOnlyCollection<IDevice> devices)
+        {
+            var elements = devices.SelectMany(CreateElements).ToList();
+
+            // Before the elements, which are only offered in a known container. A device without elements could be selected, but has nothing to offer.
+            if (_builder.HasContainer)
+            {
+                var usedContainerIDs = elements.Select(element => element.ContainerID).ToHashSet();
+                _type.SetContainers(devices.Select(CreateContainer).Where(container => usedContainerIDs.Contains(container.ID)));
+            }
+
+            _type.SetElements(elements);
         }
 
         /// <summary>
@@ -65,6 +79,13 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
         protected static PluginNodeElement CreateDeviceElement(IDevice device) => new PluginNodeElement(GetDeviceElementID(device), GetDeviceName(device));
 
         protected static string GetDeviceElementID(IDevice device) => device.SerialNumber!;
+
+        /// <summary>
+        /// The device as container of its parts, e.g. its keys
+        /// </summary>
+        private static PluginNodeContainer CreateContainer(IDevice device) => new PluginNodeContainer(GetContainerID(device), GetDeviceName(device));
+
+        protected static string GetContainerID(IDevice device) => device.SerialNumber!;
 
         /// <summary>
         /// The ID of the element of a part of a device, e.g. a key
