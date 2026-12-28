@@ -44,7 +44,7 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
             });
         }
 
-        protected override void AddLegacyMappings(PluginNodeTypeBuilder builder, IDevice device)
+        protected override void AddLegacyMappings(NodeTypeBuilder builder, IDevice device)
         {
             if (device is not IDeviceWithJogShuttle)
                 return;
@@ -54,9 +54,9 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
                 .AddLegacyMapping(CreateLegacyID(device, "Shuttle"), false, elementID, SHUTTLE_PORT_ID);
         }
 
-        private static PluginNodeTypeBuilder CreateBuilder(IPlugin plugin)
+        private static NodeTypeBuilder CreateBuilder(IPlugin plugin)
         {
-            return PluginNodeTypeBuilder.Create(plugin, TYPE_ID, "X-keys Jog/Shuttle")
+            return NodeTypeBuilder.Create(plugin, TYPE_ID, "X-keys Jog/Shuttle")
                 .WithDescription("The jog wheel and the shuttle ring of an X-keys device")
                 .AddOutput(JOG_PORT_ID, "Jog", EWellKnownInputType.Numeric)
                 .AddOutput(SHUTTLE_PORT_ID, "Shuttle", EWellKnownInputType.Numeric, -1.0, 1.0);

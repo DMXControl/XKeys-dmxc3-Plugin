@@ -37,7 +37,7 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
                 deviceWithLCD.SetLCDBottomText(GetTextInput(elementID, BOTTOM_ROW_PORT_ID), isBacklightOn);
         }
 
-        protected override void AddLegacyMappings(PluginNodeTypeBuilder builder, IDevice device)
+        protected override void AddLegacyMappings(NodeTypeBuilder builder, IDevice device)
         {
             if (device is not IDeviceWithLCD)
                 return;
@@ -48,9 +48,9 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
                 .AddLegacyMapping(CreateLegacyID(device, "Set-LCDBacklight"), true, elementID, BACKLIGHT_PORT_ID);
         }
 
-        private static PluginNodeTypeBuilder CreateBuilder(IPlugin plugin)
+        private static NodeTypeBuilder CreateBuilder(IPlugin plugin)
         {
-            return PluginNodeTypeBuilder.Create(plugin, TYPE_ID, "X-keys LCD")
+            return NodeTypeBuilder.Create(plugin, TYPE_ID, "X-keys LCD")
                 .WithDescription("The display of an X-keys device")
                 .AddInput(TOP_ROW_PORT_ID, "Top Row", EWellKnownInputType.String)
                 .AddInput(BOTTOM_ROW_PORT_ID, "Bottom Row", EWellKnownInputType.String)

@@ -63,7 +63,7 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
             }
         }
 
-        protected override void AddLegacyMappings(PluginNodeTypeBuilder builder, IDevice device)
+        protected override void AddLegacyMappings(NodeTypeBuilder builder, IDevice device)
         {
             foreach (var button in GetButtons(device))
             {
@@ -81,9 +81,9 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
 
         private static bool IsPressed(IButton button) => button.ButtonState == EButtonState.Down;
 
-        private static PluginNodeTypeBuilder CreateBuilder(IPlugin plugin)
+        private static NodeTypeBuilder CreateBuilder(IPlugin plugin)
         {
-            return PluginNodeTypeBuilder.Create(plugin, TYPE_ID, "X-keys Button")
+            return NodeTypeBuilder.Create(plugin, TYPE_ID, "X-keys Button")
                 .WithDescription("A key of an X-keys device with its LEDs")
                 .WithContainer(T._("Device"))
                 .AddOutput(PRESSED_PORT_ID, "Pressed", EWellKnownInputType.Bool)

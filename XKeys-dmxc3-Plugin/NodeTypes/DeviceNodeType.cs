@@ -54,7 +54,7 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
             }
         }
 
-        protected override void AddLegacyMappings(PluginNodeTypeBuilder builder, IDevice device)
+        protected override void AddLegacyMappings(NodeTypeBuilder builder, IDevice device)
         {
             var elementID = GetDeviceElementID(device);
             builder.AddLegacyMapping(CreateLegacyID(device, "SetGreenLED"), true, elementID, GREEN_LED_PORT_ID)
@@ -74,9 +74,9 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
                 deviceWithBlueBacklight.SetBacklightIntensity(blueIntensity);
         }
 
-        private static PluginNodeTypeBuilder CreateBuilder(IPlugin plugin)
+        private static NodeTypeBuilder CreateBuilder(IPlugin plugin)
         {
-            return PluginNodeTypeBuilder.Create(plugin, TYPE_ID, "X-keys Device")
+            return NodeTypeBuilder.Create(plugin, TYPE_ID, "X-keys Device")
                 .WithDescription("The LEDs and the backlight of an X-keys device")
                 .AddInput(GREEN_LED_PORT_ID, "Green LED", EWellKnownInputType.Bool)
                 .AddInput(GREEN_LED_FLASH_PORT_ID, "Green LED Flash", EWellKnownInputType.Bool)

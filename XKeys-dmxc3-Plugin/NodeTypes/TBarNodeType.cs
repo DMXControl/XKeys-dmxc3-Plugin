@@ -36,15 +36,15 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
             });
         }
 
-        protected override void AddLegacyMappings(PluginNodeTypeBuilder builder, IDevice device)
+        protected override void AddLegacyMappings(NodeTypeBuilder builder, IDevice device)
         {
             if (device is IDeviceWithTBar)
                 builder.AddLegacyMapping(CreateLegacyID(device, "TBar"), false, GetDeviceElementID(device), POSITION_PORT_ID);
         }
 
-        private static PluginNodeTypeBuilder CreateBuilder(IPlugin plugin)
+        private static NodeTypeBuilder CreateBuilder(IPlugin plugin)
         {
-            return PluginNodeTypeBuilder.Create(plugin, TYPE_ID, "X-keys T-Bar")
+            return NodeTypeBuilder.Create(plugin, TYPE_ID, "X-keys T-Bar")
                 .WithDescription("The T-bar of an X-keys device")
                 .AddOutput(POSITION_PORT_ID, "Position", EWellKnownInputType.Numeric, 0.0, 1.0);
         }

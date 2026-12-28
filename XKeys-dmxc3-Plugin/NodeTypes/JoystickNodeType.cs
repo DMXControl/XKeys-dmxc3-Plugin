@@ -47,7 +47,7 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
             });
         }
 
-        protected override void AddLegacyMappings(PluginNodeTypeBuilder builder, IDevice device)
+        protected override void AddLegacyMappings(NodeTypeBuilder builder, IDevice device)
         {
             if (device is not IDeviceWithJoystick)
                 return;
@@ -61,9 +61,9 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
         /// <param name="value">The byte of the device, which is a signed value</param>
         private static double ToAxisValue(double value) => Math.Clamp((sbyte)(byte)value / (double)sbyte.MaxValue, -1.0, 1.0);
 
-        private static PluginNodeTypeBuilder CreateBuilder(IPlugin plugin)
+        private static NodeTypeBuilder CreateBuilder(IPlugin plugin)
         {
-            return PluginNodeTypeBuilder.Create(plugin, TYPE_ID, "X-keys Joystick")
+            return NodeTypeBuilder.Create(plugin, TYPE_ID, "X-keys Joystick")
                 .WithDescription("The joystick of an X-keys device")
                 .AddOutput(X_PORT_ID, "X", EWellKnownInputType.Numeric, -1.0, 1.0)
                 .AddOutput(Y_PORT_ID, "Y", EWellKnownInputType.Numeric, -1.0, 1.0)

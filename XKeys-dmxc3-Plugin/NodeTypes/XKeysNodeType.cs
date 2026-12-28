@@ -20,7 +20,7 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
         public const string CATEGORY = "X-keys";
         private const char ELEMENT_ID_SEPARATOR = ':';
 
-        private readonly PluginNodeTypeBuilder _builder;
+        private readonly NodeTypeBuilder _builder;
         private readonly IPluginNodeType _type;
         private readonly object _devicesSync = new object();
         private readonly object _applySync = new object();
@@ -29,7 +29,7 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
         private readonly HashSet<string> _mappedSerialNumbers = new HashSet<string>();
         private volatile Dictionary<string, IDevice> _devices = new Dictionary<string, IDevice>();
 
-        protected XKeysNodeType(PluginNodeTypeBuilder builder)
+        protected XKeysNodeType(NodeTypeBuilder builder)
         {
             _builder = builder.WithCategory(CATEGORY);
             _type = InputManager.getInstance().RegisterPluginNodeType(_builder);
@@ -110,7 +110,7 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
         /// <summary>
         /// Adds the mappings of the input sources and sinks of older projects, which belong to the device
         /// </summary>
-        protected abstract void AddLegacyMappings(PluginNodeTypeBuilder builder, IDevice device);
+        protected abstract void AddLegacyMappings(NodeTypeBuilder builder, IDevice device);
 
         /// <summary>
         /// Called for a new device. The output values are set here and follow the changes of the device, see <see cref="ObserveProperties"/>.
