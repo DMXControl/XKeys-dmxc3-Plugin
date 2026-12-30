@@ -1,6 +1,6 @@
 ﻿using LumosLIB.Kernel.Plugin;
 using LumosProtobuf.Input;
-using org.dmxc.lumos.Kernel.Input.v2.PluginNodes;
+using org.dmxc.lumos.Kernel.Input.v2.Nodes;
 using XKeysSharp.Devices;
 
 namespace XKeys_dmxc3_Plugin.NodeTypes
@@ -23,7 +23,7 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
         {
         }
 
-        protected override IEnumerable<PluginNodeElement> CreateElements(IDevice device)
+        protected override IEnumerable<NodeElement> CreateElements(IDevice device)
         {
             return new[] { CreateDeviceElement(device) };
         }

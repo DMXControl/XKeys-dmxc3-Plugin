@@ -1,5 +1,6 @@
 ﻿using LumosLIB.Tools;
 using org.dmxc.lumos.Kernel.Input.v2;
+using org.dmxc.lumos.Kernel.Input.v2.Nodes;
 using org.dmxc.lumos.Kernel.Input.v2.PluginNodes;
 using System.Collections.Concurrent;
 using System.ComponentModel;
@@ -76,14 +77,14 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
         /// <summary>
         /// The element of a whole device. Its ID is the serial number, which does not change.
         /// </summary>
-        protected static PluginNodeElement CreateDeviceElement(IDevice device) => new PluginNodeElement(GetDeviceElementID(device), GetDeviceName(device));
+        protected static NodeElement CreateDeviceElement(IDevice device) => new NodeElement(GetDeviceElementID(device), GetDeviceName(device));
 
         protected static string GetDeviceElementID(IDevice device) => device.SerialNumber!;
 
         /// <summary>
         /// The device as container of its parts, e.g. its keys
         /// </summary>
-        private static PluginNodeContainer CreateContainer(IDevice device) => new PluginNodeContainer(GetContainerID(device), GetDeviceName(device));
+        private static NodeElementContainer CreateContainer(IDevice device) => new NodeElementContainer(GetContainerID(device), GetDeviceName(device));
 
         protected static string GetContainerID(IDevice device) => device.SerialNumber!;
 
@@ -105,7 +106,7 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
         protected static byte ToByte(double value) => (byte)Math.Round(Math.Clamp(value, 0.0, 1.0) * byte.MaxValue);
 
         /// <returns>No elements, if the device does not have the parts of the type</returns>
-        protected abstract IEnumerable<PluginNodeElement> CreateElements(IDevice device);
+        protected abstract IEnumerable<NodeElement> CreateElements(IDevice device);
 
         /// <summary>
         /// Adds the mappings of the input sources and sinks of older projects, which belong to the device

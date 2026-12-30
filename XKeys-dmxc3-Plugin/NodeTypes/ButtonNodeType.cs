@@ -1,6 +1,6 @@
 ﻿using LumosLIB.Kernel.Plugin;
 using LumosProtobuf.Input;
-using org.dmxc.lumos.Kernel.Input.v2.PluginNodes;
+using org.dmxc.lumos.Kernel.Input.v2.Nodes;
 using XKeysSharp;
 using XKeysSharp.Devices;
 using T = LumosLIB.Tools.I18n.DummyT;
@@ -24,11 +24,11 @@ namespace XKeys_dmxc3_Plugin.NodeTypes
         {
         }
 
-        protected override IEnumerable<PluginNodeElement> CreateElements(IDevice device)
+        protected override IEnumerable<NodeElement> CreateElements(IDevice device)
         {
             var containerID = GetContainerID(device);
             return GetButtons(device).OrderBy(button => button.Number)
-                .Select(button => new PluginNodeElement(CreateElementID(device, button.Number), $"Button {button.Number}", containerID: containerID));
+                .Select(button => new NodeElement(CreateElementID(device, button.Number), $"Button {button.Number}", containerID: containerID));
         }
 
         protected override void OnDeviceAttached(IDevice device)
